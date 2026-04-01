@@ -1,0 +1,50 @@
+openapi: 3.0.1
+info:
+  title: E-Commerce API Gateway
+  version: 1.0.0
+  description: API Gateway for routing, validation, and security
+servers:
+  - url: http://localhost:8080
+    description: Local developer gateway
+  - url: https://api.ecommerce.local
+    description: Cluster ingress hostname
+paths:
+  /api/gateway/health:
+    get:
+      summary: Gateway health check
+      responses:
+        '200':
+          description: Gateway is running
+  /api/products:
+    get:
+      summary: Get all products
+      responses:
+        '200':
+          description: OK
+  /api/orders:
+    post:
+      summary: Place an order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderRequest'
+      responses:
+        '201':
+          description: Created
+components:
+  schemas:
+    OrderRequest:
+      type: object
+      properties:
+        productId:
+          type: string
+        quantity:
+          type: integer
+        address:
+          type: string
+      required:
+        - productId
+        - quantity
+        - address

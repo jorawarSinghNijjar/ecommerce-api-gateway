@@ -1,0 +1,11 @@
+spring:
+  config:
+    activate:
+      on-profile: qa
+  cloud:
+    gateway:
+      routes:
+        - id: order-service
+          uri: http://order-service-qa:8080
+          predicates:
+            - Path=/orders/**

@@ -1,0 +1,56 @@
+openapi: 3.0.3
+info:
+  title: API Gateway Contract
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/auth/login:
+    get:
+      tags: [Gateway]
+      summary: Redirect to Auth0 login
+      responses:
+        '302':
+          description: Redirect to OIDC authorization endpoint
+  /api/auth/logout:
+    get:
+      tags: [Gateway]
+      summary: Trigger logout flow
+      responses:
+        '302':
+          description: Redirect to gateway or Auth0 logout endpoint
+  /api/auth/me:
+    get:
+      tags: [Gateway]
+      summary: Get authenticated principal information
+      responses:
+        '200':
+          description: Current principal details
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+  /api/gateway/health:
+    get:
+      tags: [Gateway]
+      summary: Gateway health check
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+  /api/gateway/routes:
+    get:
+      tags: [Gateway]
+      summary: Get gateway route metadata
+      responses:
+        '200':
+          description: Route metadata
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true

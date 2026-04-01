@@ -1,0 +1,76 @@
+spring:
+  application:
+    name: api-gateway
+  profiles:
+    default: dev
+  config:
+    import: "optional:classpath:/dynatrace.properties,optional:classpath:/security-config.yml,optional:classpath:/cloud-config.yml"
+  security:
+    oauth2:
+      client:
+        provider:
+          auth0:
+            authorization-uri: "${AUTH0_AUTHORIZATION_URI:${AUTH0_BASE_URL:https://example.invalid}/authorize}"
+            token-uri: "${AUTH0_TOKEN_URI:${AUTH0_BASE_URL:https://example.invalid}/oauth/token}"
+            user-info-uri: "${AUTH0_USER_INFO_URI:${AUTH0_BASE_URL:https://example.invalid}/userinfo}"
+            user-name-attribute: sub
+        registration:
+          auth0:
+            provider: auth0
+            client-id: "${AUTH0_CLIENT_ID:gateway-client}"
+            client-secret: "${AUTH0_CLIENT_SECRET:gateway-secret}"
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            client-name: Auth0
+            scope:
+              - openid
+              - profile
+              - email
+      resourceserver:
+        jwt:
+          issuer-uri: "${AUTH0_ISSUER_URI:${JWT_ISSUER_URI:http://localhost:9000/oauth2/default}}"
+          jwk-set-uri: "${AUTH0_JWK_SET_URI:${JWT_JWK_SET_URI:http://localhost:9000/oauth2/default/v1/keys}}"
+
+auth:
+  identity:
+    auth0:
+      enabled: "${AUTH0_ENABLED:false}"
+      base-url: "${AUTH0_BASE_URL:https://example.invalid}"
+
+logging:
+  config: classpath:logback-spring.xml
+  level:
+    root: INFO
+    com.enterprise: DEBUG
+
+management:
+  dynatrace:
+    api-token: "${DT_API_TOKEN:disabled}"
+    environment-id: "${DT_ENV_ID:dev}"
+    url: "${DT_URL:http://localhost:14499}"
+  tracing:
+    enabled: true
+    sampling:
+      probability: 1.0
+
+otel:
+  exporter:
+    otlp:
+      endpoint: "${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4317}"
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      default:
+        registerHealthIndicator: true
+        slidingWindowSize: 100
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10000
+
+server:
+  ssl:
+    enabled: "${GATEWAY_SSL_ENABLED:false}"
+    key-store: "${GATEWAY_KEYSTORE_PATH}"
+    key-store-password: "${GATEWAY_KEYSTORE_PASSWORD}"
+    trust-store: "${GATEWAY_TRUSTSTORE_PATH}"
+    trust-store-password: "${GATEWAY_TRUSTSTORE_PASSWORD}"
