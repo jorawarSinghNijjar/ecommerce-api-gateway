@@ -67,7 +67,7 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 From the current `app` workspace root:
 
 ```bash
-mvn -f services/api-gateway/pom.xml spring-boot:run -Dspring-boot.run.profiles=dev
+mvn -f ecommerce-api-gateway/pom.xml spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
 The gateway can start locally, but local routed backend traffic is not fully wired yet. See [../../docs/runbooks/local-development.md](../../docs/runbooks/local-development.md).
@@ -85,7 +85,7 @@ java -jar target/api-gateway-1.0.0-SNAPSHOT.jar --spring.profiles.active=dev
 From the current `app` workspace root:
 
 ```bash
-mvn -f services/api-gateway/pom.xml clean package
+mvn -f ecommerce-api-gateway/pom.xml clean package
 ```
 
 ## Validated Test Command
@@ -99,7 +99,7 @@ mvn test
 From the current `app` workspace root:
 
 ```bash
-mvn -f services/api-gateway/pom.xml test
+mvn -f ecommerce-api-gateway/pom.xml test
 ```
 
 This module is also part of the full root validation chain for `dev`, `qa`, `staging`, and `prod`.
