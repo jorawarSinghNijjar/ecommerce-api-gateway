@@ -1,9 +1,5 @@
 package com.enterprise.ecommerce.gateway;
 
-import java.net.URI;
-import java.util.List;
-import java.util.Map;
-
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -17,10 +13,19 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.net.URI;
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/auth")
 @Slf4j
 public class GatewayAuthController {
+
+    @PostMapping("/signup")
+    public ResponseEntity<String> signUp(){
+        return ResponseEntity.ok("Sign up success");
+    }
+
     @GetMapping("/login")
     public ResponseEntity<Void> login() {
         log.info("User trying to login...");

@@ -6,12 +6,15 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.authentication.logout.ServerLogoutSuccessHandler;
 import org.springframework.web.util.UriComponentsBuilder;
+
+import java.net.URI;
 
 @Configuration
 @EnableWebFluxSecurity
@@ -33,11 +36,18 @@ public class GatewaySecurityConfig {
         ServerHttpSecurity security = http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchanges -> exchanges
-                        .pathMatchers("/", "/actuator/**", "/api/auth/**", "/oauth2/**", "/login/**", "/logout", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        .pathMatchers("/", "/actuator/**", "/api/auth/**", "/oauth2/**","/login/oauth2/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyExchange().authenticated());
 
         if (auth0Enabled) {
-            security.oauth2Login(Customizer.withDefaults())
+            security.oauth2Login(oAuth2LoginSpec ->
+                            oAuth2LoginSpec.authenticationSuccessHandler((webFilterExchange, authentication) -> {
+                                ServerHttpResponse response = webFilterExchange.getExchange().getResponse();
+                                response.setStatusCode(HttpStatus.FOUND);
+                                response.getHeaders().setLocation(URI.create("/api/gateway/my-profile"));
+                                return response.setComplete();
+                            })
+                            )
                     .oauth2Client(Customizer.withDefaults())
                     .logout(logout -> {
                         ServerLogoutSuccessHandler logoutSuccessHandler = logoutSuccessHandlerProvider.getIfAvailable();
