@@ -27,11 +27,28 @@ public class GatewaySecurityConfig {
     private String auth0ClientId;
 
     @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        // ECA-59: CORS Configuration for authenticated requests
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOrigins(Arrays.asList("http://localhost:3000", "http://localhost:4200"));
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
+        configuration.setAllowedHeaders(Arrays.asList("*"));
+        configuration.setAllowCredentials(true);
+        configuration.setMaxAge(3600L);
+        
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
+
+    @Bean
     public SecurityWebFilterChain springSecurityFilterChain(
             ServerHttpSecurity http,
-            ObjectProvider<ServerLogoutSuccessHandler> logoutSuccessHandlerProvider) {
+            ObjectProvider<ServerLogoutSuccessHandler> logoutSuccessHandlerProvider,
+            CorsConfigurationSource corsConfigurationSource) {
         ServerHttpSecurity security = http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
+                .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .authorizeExchange(exchanges -> exchanges
                         .pathMatchers("/", "/actuator/**", "/api/auth/**", "/oauth2/**", "/login/**", "/logout", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyExchange().authenticated());
